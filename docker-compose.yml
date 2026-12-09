@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_DB: careerpulse
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - data:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "careerpulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  backend:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      EXTENSION_ORIGIN: ${EXTENSION_ORIGIN:-}
+    volumes:
+      - socket:/var/run/postgresql
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  data:
+  socket:

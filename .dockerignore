@@ -1,0 +1,7 @@
+.git
+.env
+.venv
+extension/node_modules
+extension/.wxt
+extension/.output
+**/__pycache__

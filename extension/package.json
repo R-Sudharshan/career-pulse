@@ -1,0 +1,23 @@
+{
+  "name": "careerpulse-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wxt prepare && tsc --noEmit && wxt build",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "wxt": "^0.21.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9",
+    "tailwindcss": "^4",
+    "@tailwindcss/vite": "^4",
+    "prettier": "^3"
+  }
+}

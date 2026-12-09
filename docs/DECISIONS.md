@@ -1,0 +1,25 @@
+# Decisions
+
+- A single API worker owns the scheduler; it polls subscribed sources serially and advances `last_fetched` on every attempt to limit retries.
+- A complete successful snapshot is authoritative; stale rows retain identity so a reopened job is not new.
+- Board identity is `(ats, identifier)`; `user_sources` separates ownership from shared board data.
+- Provision and rotate opaque account tokens locally; hash them server-side and keep the popup copy only in local storage.
+- The self-hosted API binds to loopback; Postgres accepts only local Unix socket connections on a dedicated Compose volume.
+- Reject oversized or incomplete responses instead of importing a partial board. Follow redirects only after checking and pinning a public address.
+- uv locks the Python environment across local development and Docker builds.
+- FastAPI provides authenticated API endpoints and request validation.
+- Pydantic validates request bodies and ATS responses before reconciliation.
+- Uvicorn runs the ASGI application.
+- SQLAlchemy maps the shared data model and handles transactions.
+- Alembic versions database schema changes.
+- Psycopg connects SQLAlchemy to PostgreSQL without a compiler in the image.
+- APScheduler runs the polling clock inside the API process.
+- urllib3 supports bounded reads and connecting to a checked IP while validating the original TLS hostname.
+- pytest runs offline behavioral tests.
+- HTTPX powers the in-process API test client.
+- Ruff formats and lints Python.
+- WXT builds the browser manifest and popup bundle.
+- React renders the popup with local component state; React DOM mounts it.
+- TypeScript checks component and API types; the React and React DOM type packages describe their interfaces.
+- Tailwind CSS supplies utility classes; its Vite plugin builds the stylesheet with the popup.
+- Prettier formats extension sources.
