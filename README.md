@@ -21,6 +21,14 @@ The scheduler checks for due boards every minute and waits at least 30 minutes b
 
 Open **Profile**, enter your roles, skills, locations and pay preferences, then save. **Matches** ranks active jobs from the boards you follow. Expand **Why this score?** to see dimension scores, gaps, pay evidence and hard constraints. Weights and constraints are editable in the profile. Unavailable salary is excluded from the average.
 
+### Receive alerts and digests
+
+In `.env`, configure `SMTP_HOST`, `SMTP_PORT` and `SMTP_FROM` for a STARTTLS mail relay, plus `SMTP_USERNAME` and `SMTP_PASSWORD` if it requires login. For Telegram, set `TELEGRAM_BOT_TOKEN`, start a conversation with the bot and use the numeric chat ID for that conversation. Apply changes with `docker compose up -d`. Credentials stay on the backend.
+
+In **Notifications**, choose a destination and enable alerts, the digest, or both. The sender checks every minute. Alerts default to scores of 85 or higher; the digest groups remaining matches scoring at least 70, once per day from 09:00 UTC. Both thresholds are editable. Enabling delivery includes existing eligible jobs. To stop delivery and remove your address, turn off both modes, clear the destination and save.
+
+Recent deliveries distinguish provider acceptance, a scheduled retry, and an uncertain outcome. Uncertain messages are never resent: avoiding a duplicate can mean missing a notification if the process stops during delivery.
+
 ### Develop
 
 Use Python 3.12 with uv, and Node 24 for the extension.
@@ -34,4 +42,4 @@ uv run ruff format --check
 
 In `extension/`, run `npm ci`, `npm run format`, and `npm run build`. The unpacked extension is in `.output/chrome-mv3/`.
 
-See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md). Alerts and optional AI are planned for later phases.
+See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md). Optional AI is planned for a later phase.

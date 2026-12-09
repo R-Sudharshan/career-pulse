@@ -9,3 +9,5 @@ Within a source, the posting ID (or a fingerprint when absent) identifies a job.
 Reconciliation returns new, changed and reopened jobs. In the same transaction, matching writes a score and its evidence for each subscribed profile. Subscribing to an existing board backfills its active jobs; saving a profile recalculates only that user's subscribed jobs. Source row locks serialize these updates with snapshot writes. Match queries enforce both user ownership and current subscription, and exclude stale jobs.
 
 Rule functions take posting evidence and profile values without touching the database or network. The extension displays the stored breakdown and recommendation. Closing the browser does not stop monitoring or matching.
+
+A separate scheduler tick reads opt-in notification preferences and eligible stored matches. It locks one user's settings, claims user/job pairs and records the digest date before releasing the transaction and sending. SMTP and Telegram report acceptance, known refusal or uncertainty. Only known failures can be claimed again. History is scoped to the authenticated account.

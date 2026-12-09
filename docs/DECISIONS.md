@@ -29,3 +29,7 @@
 - An explicit requirement at least three years above the user's experience can disqualify; certification detection uses explicit requirements for a short named list.
 - Preferences are annual in one currency. Use Lever's structured range or an unambiguous labelled annual range on Greenhouse. Keep incompatible ranges visible without scoring or converting them; do not generate estimates.
 - No new dependencies for matching.
+- One opt-in destination per account; delivery includes eligible active matches from existing subscriptions. Alerts take priority over the daily UTC digest.
+- Limit a message to 50 jobs and fit Telegram's text limit; overflow stays eligible for the next alert tick or daily digest.
+- Commit a unique user/job claim before transmission. Provider acceptance or an ambiguous outcome ends delivery permanently; confirmed nonacceptance backs off for 30 minutes and rechecks eligibility.
+- SMTP uses STARTTLS and Telegram uses a fixed HTTPS endpoint. Both use Python's standard library and deployment credentials.

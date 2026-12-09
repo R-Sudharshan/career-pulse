@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { browser } from "wxt/browser";
 import { Monitor } from "./Monitor";
 import { Matches } from "./Matches";
+import { Notifications } from "./Notifications";
 import { ProfileForm } from "./ProfileForm";
 import "./style.css";
 
@@ -29,8 +30,8 @@ function Popup() {
       </header>
       {token ? (
         <>
-          <nav className="my-3 flex gap-2">
-            {["Boards", "Profile", "Matches"].map((name) => (
+          <nav className="my-3 flex flex-wrap gap-2">
+            {["Boards", "Profile", "Matches", "Notifications"].map((name) => (
               <button
                 key={name}
                 aria-pressed={page === name}
@@ -44,6 +45,8 @@ function Popup() {
             <Monitor token={token} />
           ) : page === "Profile" ? (
             <ProfileForm token={token} />
+          ) : page === "Notifications" ? (
+            <Notifications token={token} />
           ) : (
             <Matches token={token} />
           )}
