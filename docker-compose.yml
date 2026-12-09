@@ -18,12 +18,16 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     environment:
       EXTENSION_ORIGIN: ${EXTENSION_ORIGIN:-}
+      FERNET_KEY: ${FERNET_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - socket:/var/run/postgresql
     depends_on:

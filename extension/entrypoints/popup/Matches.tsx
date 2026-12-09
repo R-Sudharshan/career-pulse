@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { request, type Job } from "../../api";
 
+type Insight = {
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  suggestions: string[];
+};
 type Match = Job & {
   total: number | null;
   salary_state: string;
   dimensions: Record<string, number | null>;
   disqualified: boolean;
+  ai: Insight | null;
   explanation: {
     matched_skills: string[];
     missing_skills: string[];
@@ -54,6 +61,19 @@ function Evidence({ match }: { match: Match }) {
   );
 }
 
+function AIInsight({ insight }: { insight: Insight }) {
+  return (
+    <details>
+      <summary>AI insight (optional)</summary>
+      <p>{insight.summary}</p>
+      <p>Strengths: {insight.strengths.join(", ") || "None"}</p>
+      <p>Gaps: {insight.gaps.join(", ") || "None"}</p>
+      <p>Suggestions: {insight.suggestions.join(", ") || "None"}</p>
+      <p>AI-generated; the rule score and notifications are unchanged.</p>
+    </details>
+  );
+}
+
 export function Matches({ token }: { token: string }) {
   const [rows, setRows] = useState<Match[]>();
   const [error, setError] = useState("");
@@ -90,6 +110,7 @@ export function Matches({ token }: { token: string }) {
           </p>
           <p>{m.explanation.recommendation}</p>
           <Evidence match={m} />
+          {m.ai && <AIInsight insight={m.ai} />}
         </li>
       ))}
     </ul>

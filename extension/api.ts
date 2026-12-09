@@ -22,13 +22,33 @@ export async function request(
     body: body ? JSON.stringify(body) : undefined,
     redirect: "error",
   });
-  if (!response.ok)
-    throw new Error(
-      response.status === 401
-        ? "Token rejected. Sign out and enter a new token."
-        : `Request failed (${response.status}).`,
-    );
-  return response;
+  return checked(response);
+}
+
+export async function upload(
+  token: string,
+  path: string,
+  body: FormData,
+): Promise<Response> {
+  const response = await fetch(`http://127.0.0.1:8000${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body,
+    redirect: "error",
+  });
+  return checked(response);
+}
+
+async function checked(response: Response): Promise<Response> {
+  if (response.ok) return response;
+  if (response.status === 401)
+    throw new Error("Token rejected. Sign out and enter a new token.");
+  let detail = "";
+  try {
+    const body = await response.json();
+    if (typeof body.detail === "string") detail = `: ${body.detail}`;
+  } catch {}
+  throw new Error(`Request failed (${response.status})${detail}.`);
 }
 
 export function supported(url: string | undefined): boolean {

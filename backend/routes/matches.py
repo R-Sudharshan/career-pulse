@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from sqlalchemy import select
 
+from backend.ai.analysis import Insight
 from backend.matching.score import Result
 from backend.models import Job, Match, Source, Subscription
 from backend.routes.auth import Account, Database
@@ -10,7 +11,7 @@ router = APIRouter()
 
 
 class MatchView(JobView, Result):
-    pass
+    ai: Insight | None = None
 
 
 @router.get("/matches", response_model=list[MatchView])
@@ -27,6 +28,7 @@ def matches(db: Database, user: Account):
             Match.salary_state,
             Match.disqualified,
             Match.explanation,
+            Match.ai,
         )
         .select_from(Match)
         .join(Job)

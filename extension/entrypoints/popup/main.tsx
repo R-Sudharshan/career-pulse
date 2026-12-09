@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { browser } from "wxt/browser";
+import { AiSettings } from "./AiSettings";
 import { Monitor } from "./Monitor";
 import { Matches } from "./Matches";
 import { Notifications } from "./Notifications";
@@ -31,15 +32,17 @@ function Popup() {
       {token ? (
         <>
           <nav className="my-3 flex flex-wrap gap-2">
-            {["Boards", "Profile", "Matches", "Notifications"].map((name) => (
-              <button
-                key={name}
-                aria-pressed={page === name}
-                onClick={() => setPage(name)}
-              >
-                {name}
-              </button>
-            ))}
+            {["Boards", "Profile", "Matches", "AI", "Notifications"].map(
+              (name) => (
+                <button
+                  key={name}
+                  aria-pressed={page === name}
+                  onClick={() => setPage(name)}
+                >
+                  {name}
+                </button>
+              ),
+            )}
           </nav>
           {page === "Boards" ? (
             <Monitor token={token} />
@@ -47,6 +50,8 @@ function Popup() {
             <ProfileForm token={token} />
           ) : page === "Notifications" ? (
             <Notifications token={token} />
+          ) : page === "AI" ? (
+            <AiSettings token={token} />
           ) : (
             <Matches token={token} />
           )}

@@ -15,6 +15,7 @@ def save_scores(db: Session, profile: Profile, jobs: list[Job]) -> None:
         result = score(
             preferences, job.title, job.location, job.description, pay
         ).model_dump()
+        result.update(ai=None, ai_hash=None, ai_attempted_at=None)
         statement = insert(Match).values(
             user_id=profile.user_id, job_id=job.id, **result
         )

@@ -1,6 +1,6 @@
 # CareerPulse
 
-A self-hosted monitor for Greenhouse and Lever job boards. People following the same board share one refresh. Each sees only jobs from their own subscriptions. No provider account or AI key is needed.
+A self-hosted monitor for Greenhouse and Lever job boards. People following the same board share one refresh. Each sees only jobs from their own subscriptions. Rules, matching and notifications work without a provider account or AI key.
 
 ### Run locally
 
@@ -29,6 +29,20 @@ In **Notifications**, choose a destination and enable alerts, the digest, or bot
 
 Recent deliveries distinguish provider acceptance, a scheduled retry, and an uncertain outcome. Uncertain messages are never resent: avoiding a duplicate can mean missing a notification if the process stops during delivery.
 
+### Use optional AI
+
+AI is off by default and never changes rule scores, ranking or notifications. It adds advisory strengths, gaps and suggestions to rule-qualified matches. Only active, non-disqualified matches scoring at least 70 are considered, with a small per-user limit each minute. Provider failures fall back silently to the stored rule evidence.
+
+Generate a stable encryption key and add it to `.env`, then apply it with `docker compose up -d`:
+
+```sh
+docker compose exec backend python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Do not lose or rotate this key without clearing saved provider keys. In **AI**, choose OpenAI, Gemini, Anthropic or local Ollama, enter the model and API key, review the consent notice and enable enrichment. Keys are encrypted at rest, never returned to the popup, and can be removed in the same tab. Provider requests include your profile details and the text of qualifying jobs.
+
+For Ollama, start a local model and set `OLLAMA_URL` if it is not at the Compose host address. No key is required. **Profile → Import details from a resume** accepts PDF, TXT or Markdown, extracts text locally, requires consent before sending it to the configured provider, fills suggested fields into the form for review, and stores the extracted text until you delete it.
+
 ### Develop
 
 Use Python 3.12 with uv, and Node 24 for the extension.
@@ -42,4 +56,4 @@ uv run ruff format --check
 
 In `extension/`, run `npm ci`, `npm run format`, and `npm run build`. The unpacked extension is in `.output/chrome-mv3/`.
 
-See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md). Optional AI is planned for a later phase.
+See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).

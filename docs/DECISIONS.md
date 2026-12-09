@@ -33,3 +33,8 @@
 - Limit a message to 50 jobs and fit Telegram's text limit; overflow stays eligible for the next alert tick or daily digest.
 - Commit a unique user/job claim before transmission. Provider acceptance or an ambiguous outcome ends delivery permanently; confirmed nonacceptance backs off for 30 minutes and rechecks eligibility.
 - SMTP uses STARTTLS and Telegram uses a fixed HTTPS endpoint. Both use Python's standard library and deployment credentials.
+- Optional AI is advisory: it never changes rule totals, ranking or notification eligibility. Only enabled, consented, active, non-disqualified matches scoring at least 70 are considered, at most two per user per tick, with a 24-hour retry backoff.
+- AI settings store one encrypted provider key per user. Fernet encryption uses a stable `FERNET_KEY` from the environment; keys are never returned, logged or placed in extension sync storage.
+- Provider adapters use fixed endpoints, bounded reads, timeouts, no redirects and no vendor SDKs. Authorization keys go in headers; Ollama's endpoint is deployment-controlled through `OLLAMA_URL`.
+- Resume uploads accept PDF, TXT and Markdown, extract text locally with pypdf, require explicit per-upload consent and keep only the extracted text until deletion. Multipart handling uses python-multipart.
+- Local embeddings are not included in this phase: there is no current consumer and adding them would require vector storage and another matching path.

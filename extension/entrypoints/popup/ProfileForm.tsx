@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { request } from "../../api";
 import type { Profile } from "../../profile";
+import { ResumeImport } from "./ResumeImport";
 import { Skills } from "./Skills";
 
 const lists = {
@@ -51,6 +52,7 @@ export function ProfileForm({ token }: { token: string }) {
         <label key={key}>
           {label} (comma-separated)
           <input
+            key={profile[key as keyof typeof lists].join(", ")}
             name={key}
             defaultValue={profile[key as keyof typeof lists].join(", ")}
           />
@@ -70,6 +72,7 @@ export function ProfileForm({ token }: { token: string }) {
         skills={profile.skills}
         change={(skills) => setProfile({ ...profile, skills })}
       />
+      <ResumeImport token={token} profile={profile} apply={setProfile} />
       {Object.entries(numbers).map(([key, label]) => (
         <label key={key}>
           {label}

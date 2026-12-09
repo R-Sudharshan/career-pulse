@@ -1,6 +1,13 @@
 from datetime import date, datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, UniqueConstraint, create_engine
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    ForeignKey,
+    Text,
+    UniqueConstraint,
+    create_engine,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from backend.config import DATABASE_URL
@@ -70,6 +77,27 @@ class Match(Base):
     explanation: Mapped[dict] = mapped_column(JSON)
     salary_state: Mapped[str]
     disqualified: Mapped[bool]
+    ai: Mapped[dict | None] = mapped_column(JSON)
+    ai_hash: Mapped[str | None]
+    ai_attempted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AISettings(Base):
+    __tablename__ = "ai_settings"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    provider: Mapped[str]
+    model: Mapped[str]
+    enabled: Mapped[bool]
+    consent: Mapped[bool]
+    encrypted_key: Mapped[str | None] = mapped_column(Text)
+
+
+class Resume(Base):
+    __tablename__ = "resumes"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    filename: Mapped[str]
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class NotificationSettings(Base):
