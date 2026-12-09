@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import JSON, DateTime, ForeignKey, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
@@ -70,3 +70,21 @@ class Match(Base):
     explanation: Mapped[dict] = mapped_column(JSON)
     salary_state: Mapped[str]
     disqualified: Mapped[bool]
+
+
+class NotificationSettings(Base):
+    __tablename__ = "notification_settings"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    preferences: Mapped[dict] = mapped_column(JSON)
+    last_digest: Mapped[date | None]
+    retry_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), primary_key=True)
+    kind: Mapped[str]
+    channel: Mapped[str]
+    status: Mapped[str]
+    attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -5,7 +5,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import EXTENSION_ORIGIN, TICK_SECONDS
-from backend.routes import jobs, matches, profile, sources
+from backend.notify.dispatch import dispatch
+from backend.routes import jobs, matches, notifications, profile, sources
 from backend.scheduler import poll
 
 
@@ -16,6 +17,9 @@ async def lifespan(app: FastAPI):
         poll, "interval", seconds=TICK_SECONDS, max_instances=1, coalesce=True
     )
     scheduler.start()
+    scheduler.add_job(
+        dispatch, "interval", seconds=TICK_SECONDS, max_instances=1, coalesce=True
+    )
     yield
     scheduler.shutdown()
 
@@ -31,3 +35,4 @@ app.include_router(sources.router)
 app.include_router(jobs.router)
 app.include_router(profile.router)
 app.include_router(matches.router)
+app.include_router(notifications.router)
