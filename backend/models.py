@@ -1,0 +1,54 @@
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+from backend.config import DATABASE_URL
+
+engine = create_engine(DATABASE_URL)
+
+
+def database():
+    with Session(engine) as session:
+        yield session
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(unique=True)
+
+
+class Source(Base):
+    __tablename__ = "sources"
+    __table_args__ = (UniqueConstraint("ats", "identifier"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    url: Mapped[str]
+    ats: Mapped[str]
+    identifier: Mapped[str]
+    last_fetched: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Subscription(Base):
+    __tablename__ = "user_sources"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id"), primary_key=True)
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+    __table_args__ = (UniqueConstraint("source_id", "posting_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id"))
+    posting_id: Mapped[str]
+    title: Mapped[str]
+    location: Mapped[str]
+    apply_url: Mapped[str]
+    description: Mapped[str]
+    content_hash: Mapped[str]
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str]
