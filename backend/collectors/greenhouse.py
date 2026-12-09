@@ -2,6 +2,8 @@ from pydantic import BaseModel
 
 from backend.collectors.base import Posting
 from backend.collectors.http import fetch_json
+from backend.matching.salary import disclosed_annual_range
+from backend.matching.skills import plain
 from backend.models import Source
 from backend.security import web_url
 
@@ -38,7 +40,14 @@ def normalize(data: object) -> list[Posting]:
     if board.meta and board.meta.total != len(board.jobs):
         raise ValueError("Incomplete Greenhouse snapshot")
     return [
-        Posting(str(j.id), j.title, j.location.name, j.absolute_url, j.content)
+        Posting(
+            str(j.id),
+            j.title,
+            j.location.name,
+            j.absolute_url,
+            j.content,
+            disclosed_annual_range(plain(j.content)),
+        )
         for j in board.jobs
     ]
 

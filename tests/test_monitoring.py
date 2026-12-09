@@ -1,15 +1,12 @@
 from unittest.mock import Mock
 
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, update
-from sqlalchemy.orm import Session
+from sqlalchemy import update
 
-from backend import models, scheduler
+from backend import scheduler
 from backend.collectors import greenhouse
 from backend.main import app
-from backend.models import Base, Source, User
-from backend.security import token_hash
+from backend.models import Source
 
 URL = "https://boards.greenhouse.io/example/jobs/7"
 ENTRY = {
@@ -20,23 +17,6 @@ ENTRY = {
 }
 ALICE = {"Authorization": "Bearer alice"}
 BOB = {"Authorization": "Bearer bob"}
-
-
-@pytest.fixture
-def engine(tmp_path, monkeypatch):
-    engine = create_engine(f"sqlite:///{tmp_path}/test.sqlite")
-    Base.metadata.create_all(engine)
-    monkeypatch.setattr(models, "engine", engine)
-    monkeypatch.setattr(scheduler, "engine", engine)
-    monkeypatch.setattr(
-        "socket.getaddrinfo",
-        lambda *a, **kw: [(None, None, None, None, ("8.8.8.8", 443))],
-    )
-    with Session(engine) as db:
-        db.add_all([User(token_hash=token_hash(name)) for name in ("alice", "bob")])
-        db.commit()
-    yield engine
-    engine.dispose()
 
 
 def due_again(engine):

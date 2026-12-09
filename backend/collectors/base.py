@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from backend.matching.salary import PayRange
 from backend.models import Source
 from backend.security import web_url
 
@@ -12,6 +13,7 @@ class Posting:
     location: str
     apply_url: str
     description: str
+    pay: PayRange | None = None
 
     def __post_init__(self) -> None:
         if not self.title.strip():

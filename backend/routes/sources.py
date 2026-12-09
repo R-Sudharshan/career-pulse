@@ -5,7 +5,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.collectors.detect import detect
-from backend.models import Source, Subscription
+from backend.matching.store import score_subscription
+from backend.models import Profile, Source, Subscription, User
 from backend.routes.auth import Account, Database
 from backend.schemas import BoardView, SourceInput
 from backend.security import public_address
@@ -32,19 +33,25 @@ def subscribe(body: SourceInput, db: Database, user: Account):
         raise HTTPException(
             422, "Expected a public Greenhouse or Lever board URL"
         ) from exc
+    db.get(User, user.id, with_for_update=True)
     db.execute(
         insert(Source)
         .values(ats=ats, identifier=identifier, url=canonical)
         .on_conflict_do_nothing()
     )
     board = db.scalars(
-        select(Source).where(Source.ats == ats, Source.identifier == identifier)
+        select(Source)
+        .where(Source.ats == ats, Source.identifier == identifier)
+        .with_for_update()
     ).one()
-    db.execute(
+    added = db.scalar(
         insert(Subscription)
         .values(user_id=user.id, source_id=board.id)
         .on_conflict_do_nothing()
+        .returning(Subscription.source_id)
     )
+    if added and (profile := db.get(Profile, user.id)):
+        score_subscription(db, profile, [board.id])
     db.commit()
     return board
 

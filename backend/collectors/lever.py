@@ -2,6 +2,7 @@ from pydantic import BaseModel, TypeAdapter
 
 from backend.collectors.base import Posting
 from backend.collectors.http import fetch_json
+from backend.matching.salary import PayRange
 from backend.models import Source
 from backend.security import web_url
 
@@ -19,6 +20,20 @@ class Entry(BaseModel):
     hostedUrl: str
     categories: Categories
     descriptionPlain: str = ""
+    salaryRange: dict | None = None
+
+
+def disclosed_pay(data: dict | None) -> PayRange | None:
+    if not data or any(
+        data.get(key) is None for key in ("min", "max", "currency", "interval")
+    ):
+        return None
+    return PayRange(
+        low=data["min"],
+        high=data["max"],
+        currency=data["currency"],
+        period=data["interval"],
+    )
 
 
 def validate(url: str) -> bool:
@@ -28,7 +43,14 @@ def validate(url: str) -> bool:
 def normalize(data: object) -> list[Posting]:
     entries = TypeAdapter(list[Entry]).validate_python(data)
     return [
-        Posting(j.id, j.text, j.categories.location, j.hostedUrl, j.descriptionPlain)
+        Posting(
+            j.id,
+            j.text,
+            j.categories.location,
+            j.hostedUrl,
+            j.descriptionPlain,
+            disclosed_pay(j.salaryRange),
+        )
         for j in entries
     ]
 

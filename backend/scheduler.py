@@ -7,6 +7,7 @@ from urllib3.exceptions import HTTPError
 
 from backend.collectors.detect import collector_for
 from backend.config import POLL_MINUTES
+from backend.matching.store import score_changes
 from backend.models import Source, Subscription, engine
 from backend.security import public_address
 from backend.snapshot import reconcile
@@ -23,7 +24,9 @@ def refresh(db: Session, board: Source, now: datetime) -> None:
     except (HTTPError, OSError, ValueError) as exc:
         log.warning("Skipped source %d (%s)", board.id, type(exc).__name__)
         return
-    reconcile(db, board, postings, now)
+    db.get(Source, board.id, with_for_update=True)
+    changed = reconcile(db, board, postings, now)
+    score_changes(db, board.id, changed)
     db.commit()
 
 

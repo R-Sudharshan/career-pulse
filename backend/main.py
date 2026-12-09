@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import EXTENSION_ORIGIN, TICK_SECONDS
-from backend.routes import jobs, sources
+from backend.routes import jobs, matches, profile, sources
 from backend.scheduler import poll
 
 
@@ -24,8 +24,10 @@ app = FastAPI(title="CareerPulse", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[EXTENSION_ORIGIN] if EXTENSION_ORIGIN else [],
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(sources.router)
 app.include_router(jobs.router)
+app.include_router(profile.router)
+app.include_router(matches.router)

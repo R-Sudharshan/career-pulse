@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, UniqueConstraint, create_engine
+from sqlalchemy import JSON, DateTime, ForeignKey, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from backend.config import DATABASE_URL
@@ -52,3 +52,21 @@ class Job(Base):
     content_hash: Mapped[str]
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str]
+    pay: Mapped[dict | None] = mapped_column(JSON)
+
+
+class Profile(Base):
+    __tablename__ = "profiles"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    preferences: Mapped[dict] = mapped_column(JSON)
+
+
+class Match(Base):
+    __tablename__ = "matches"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), primary_key=True)
+    dimensions: Mapped[dict] = mapped_column(JSON)
+    total: Mapped[float | None]
+    explanation: Mapped[dict] = mapped_column(JSON)
+    salary_state: Mapped[str]
+    disqualified: Mapped[bool]
