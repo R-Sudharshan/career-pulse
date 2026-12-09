@@ -6,4 +6,6 @@ APScheduler runs in the single backend process. On each tick it finds subscribed
 
 Within a source, the posting ID (or a fingerprint when absent) identifies a job. New jobs are inserted, changed jobs are updated, returning jobs reopen, and missing jobs become stale. A failed refresh cannot retire jobs. The authenticated job list joins active jobs to the current user's subscriptions.
 
-Later phases consume changes for per-user scoring and notification. These will not run inside the collector. The extension is a client only; closing the browser does not stop monitoring.
+Reconciliation returns new, changed and reopened jobs. In the same transaction, matching writes a score and its evidence for each subscribed profile. Subscribing to an existing board backfills its active jobs; saving a profile recalculates only that user's subscribed jobs. Source row locks serialize these updates with snapshot writes. Match queries enforce both user ownership and current subscription, and exclude stale jobs.
+
+Rule functions take posting evidence and profile values without touching the database or network. The extension displays the stored breakdown and recommendation. Closing the browser does not stop monitoring or matching.

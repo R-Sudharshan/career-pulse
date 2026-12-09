@@ -17,6 +17,10 @@ docker compose up -d --build
 
 The scheduler checks for due boards every minute and waits at least 30 minutes between attempts. A successful empty board retires its jobs; a failed request or malformed entry leaves the prior snapshot intact. Removing a page stops showing its jobs to that user. Run one backend process per database.
 
+### Find matches
+
+Open **Profile**, enter your roles, skills, locations and pay preferences, then save. **Matches** ranks active jobs from the boards you follow. Expand **Why this score?** to see dimension scores, gaps, pay evidence and hard constraints. Weights and constraints are editable in the profile. Unavailable salary is excluded from the average.
+
 ### Develop
 
 Use Python 3.12 with uv, and Node 24 for the extension.
@@ -30,4 +34,4 @@ uv run ruff format --check
 
 In `extension/`, run `npm ci`, `npm run format`, and `npm run build`. The unpacked extension is in `.output/chrome-mv3/`.
 
-See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md). Matching, alerts and AI are planned for later phases.
+See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md). Alerts and optional AI are planned for later phases.

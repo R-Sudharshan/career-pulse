@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { browser } from "wxt/browser";
 import { Monitor } from "./Monitor";
+import { Matches } from "./Matches";
+import { ProfileForm } from "./ProfileForm";
 import "./style.css";
 
 function Popup() {
   const [token, setToken] = useState("");
   const [input, setInput] = useState("");
+  const [page, setPage] = useState("Boards");
   useEffect(() => {
     browser.storage.local
       .get("token")
@@ -25,7 +28,26 @@ function Popup() {
         {token && <button onClick={() => save("")}>Sign out</button>}
       </header>
       {token ? (
-        <Monitor token={token} />
+        <>
+          <nav className="my-3 flex gap-2">
+            {["Boards", "Profile", "Matches"].map((name) => (
+              <button
+                key={name}
+                aria-pressed={page === name}
+                onClick={() => setPage(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </nav>
+          {page === "Boards" ? (
+            <Monitor token={token} />
+          ) : page === "Profile" ? (
+            <ProfileForm token={token} />
+          ) : (
+            <Matches token={token} />
+          )}
+        </>
       ) : (
         <form
           className="mt-4 flex gap-2"

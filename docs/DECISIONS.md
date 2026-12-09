@@ -23,3 +23,9 @@
 - TypeScript checks component and API types; the React and React DOM type packages describe their interfaces.
 - Tailwind CSS supplies utility classes; its Vite plugin builds the stylesheet with the popup.
 - Prettier formats extension sources.
+- Profile preferences are one validated JSON document per user; matches use a composite user/job primary key and store their evidence with their score.
+- The weighted average ignores unknown and zero-weight dimensions; if nothing remains, the total is null. Enabled hard constraints override the total to zero.
+- Role phrases match titles; skill aliases match whole terms. Skill proficiency weights are 1/2/3, doubled for must-haves; a missing match is not a mandatory certification.
+- An explicit requirement at least three years above the user's experience can disqualify; certification detection uses explicit requirements for a short named list.
+- Preferences are annual in one currency. Use Lever's structured range or an unambiguous labelled annual range on Greenhouse. Keep incompatible ranges visible without scoring or converting them; do not generate estimates.
+- No new dependencies for matching.

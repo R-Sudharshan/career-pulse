@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+.profile label {
+  @apply block;
+}
+.profile input:not([type="checkbox"]),
+.profile select {
+  @apply block border rounded px-1;
+}
+button[aria-pressed="true"] {
+  @apply bg-slate-800 text-white;
+}
+
 body {
   @apply w-96 p-4 text-sm text-slate-900;
 }
